@@ -107,6 +107,13 @@ function templateLibraryService({ sb: sb2, query: query2, audit: audit2 }) {
     }
     if (method !== "POST") throw Error("\uC9C0\uC6D0\uD558\uC9C0 \uC54A\uB294 \uC791\uC5C5");
     const b = await input(), action = String(b.action || "");
+    if (action === "save_partyum_copy") {
+      const { id, version, subject, body } = b;
+      if (typeof id !== "string" || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id) || !Number.isSafeInteger(version) || version < 1 || typeof subject !== "string" || typeof body !== "string") throw Error("\uB354\uD30C\uD2F0\uC6C0 \uCE74\uD53C\uC640 \uBC84\uC804\uC744 \uD655\uC778\uD558\uC138\uC694");
+      const raw = await query2(sb2.rpc("sanji_partyum_copy_save", { p_owner: owner, p_id: id, p_version: version, p_subject: subject, p_body: body }));
+      const row2 = Array.isArray(raw) ? raw[0] : raw;
+      return { row: row2 };
+    }
     if (!["create", "edit", "archive", "restore"].includes(action)) throw Error("\uC9C0\uC6D0\uD558\uC9C0 \uC54A\uB294 \uC791\uC5C5");
     let data = null;
     if (["create", "edit"].includes(action)) {

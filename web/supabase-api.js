@@ -266,6 +266,10 @@ export async function workspacePrimaryProjectCopy(expectedOwner, stillActive) {
   if (typeof expectedOwner !== "string" || !expectedOwner || typeof stillActive !== "function" || !stillActive()) throw error("계정과 화면을 확인하세요.", 403);
   return edge("/template-library", "GET", undefined, expectedOwner, stillActive);
 }
+export async function workspacePartyumCopySave(owner, active, {id,version,subject,body}) {
+  if (!owner || typeof active !== "function" || !active()) throw error("계정과 화면을 확인하세요.", 403);
+  return edge("/template-library","POST",{action:"save_partyum_copy",id,version,subject,body},owner,active);
+}
 export async function workspaceYoutubeProjectTitle(expectedOwner) {
   if (typeof expectedOwner !== "string" || !expectedOwner) throw error("계정을 확인하세요.", 403);
   const session = await member();

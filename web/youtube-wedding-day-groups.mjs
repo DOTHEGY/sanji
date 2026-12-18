@@ -19,10 +19,11 @@ export function weddingDayGroups({owner,rows,verified,statusByDay,day=''}){
    const proof=statusByDay?.get(row.projectDay)?.get(row.channelID);
    const scoped=proof?.owner===owner&&proof.projectId===WEDDING_PROJECT.id&&proof.channelID===row.channelID&&proof.day===row.projectDay?proof:null;
    const subscribers=decodeWeddingSubscriberProof(scoped);
+   const research={channelHref:'https://www.youtube.com/channel/'+row.channelID,verifiedSubscriberCount:subscribers.subscriberCount,state:'pending',text:'검토 대기 · 최근 롱폼 조회수, 활동 및 방송 이력 증빙 미확인'};
    const status=dayStatusText(scoped&&(scoped.status!=='found_only'||scoped.completeForCandidate===true)?scoped:null);
    g.counts[status.state]++;
    g.cutoffCounts[subscribers.subscriberEligibility]++;
-   (entry&&subscribers.subscriberEligibility==='eligible'?g.active:g.history).push({row,contact:entry,status,...subscribers});
+   (entry&&subscribers.subscriberEligibility==='eligible'?g.active:g.history).push({row,contact:entry,status,research,...subscribers});
  }
  return [...groups.values()].sort((a,b)=>b.day.localeCompare(a.day));
 }

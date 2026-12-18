@@ -1,3 +1,4 @@
+import {workspacePrimaryProjectCopy,workspacePartyumCopySave} from "./supabase-api.js";
 import {mountWeddingResearchControl} from './youtube-wedding-research-control.mjs';
 import { researchDay, weddingCandidate, weddingRows } from './youtube-wedding-model.mjs';
 import { verifiedContactsForDay, readVerifiedProjectContacts } from './youtube-verified-project-contacts.mjs';
@@ -131,7 +132,7 @@ function createWeddingView(root,{client,expectedOwner=null,mountCopy,readStatus,
        const th=element('th',name);th.setAttribute('scope','col');header.append(th);
      }
      head.append(header);table.append(head,body);wrap.append(table);
-     for(const {row,contact,status,subscriberCount} of rows){
+     for(const {row,contact,status,subscriberCount,research} of rows){
        const tr=element('tr',''),candidate=element('td',''),address=element('td',contact?.email||'미확인'),state=element('td','');
        const details=element('details','');details.className='creator-detail';
        details.append(element('summary','상세 근거'),element('p',row.note),link('영상 근거',row.evidenceUrl));
@@ -141,6 +142,7 @@ function createWeddingView(root,{client,expectedOwner=null,mountCopy,readStatus,
          exclusions.push([box,row.channelID]);candidate.append(box);
        }
        candidate.append(link(row.name,row.channelUrl),details);
+       if(research)details.append(element('p',research.text),link('YouTube 채널에서 직접 확인',research.channelHref));
        const badge=element('span',status.label);badge.className='creator-mail-state creator-mail-'+status.state;state.append(badge);
        if(status.detail)state.append(element('small',status.detail));
        tr.append(candidate,element('td',subscriberCount===null?'미확인':new Intl.NumberFormat('ko-KR').format(subscriberCount)+'명'),address,state);body.append(tr);
@@ -277,6 +279,35 @@ function createWeddingView(root,{client,expectedOwner=null,mountCopy,readStatus,
        copyDetails?.remove();copyDetails=details;
        panel.prepend(details);
        mountCopy(host);
+       const edit=element('button','더파티움 카피 수정');edit.type='button';details.append(edit);
+       const active=()=>current(requested,ticket)&&root.contains(details)&&!panel.hidden;
+       edit.onclick=async()=>{
+         if(edit.disabled||!active())return;
+         edit.disabled=true;
+         const status=element('p','');status.setAttribute('role','status');details.append(status);
+         try {
+           const data=await workspacePrimaryProjectCopy(requested,active);
+           if(!active())return;
+           const rows=(data.rows||[]).filter(r=>!r.archived&&r.data?.purpose==='youtube_project_copy_wedding');
+           if(rows.length!==1)throw Error('저장된 더파티움 카피를 하나로 확인하지 못했습니다.');
+           const row=rows[0],form=element('form',''),title=element('input',''),body=element('textarea','');
+           title.value=row.data.subject;title.required=true;title.maxLength=200;title.setAttribute('aria-label','제목');
+           body.value=row.data.body;body.required=true;body.maxLength=15000;body.rows=12;body.setAttribute('aria-label','본문');
+           const save=element('button','제목·본문 저장'),cancel=element('button','취소');cancel.type='button';
+           cancel.onclick=()=>{form.remove();status.remove();edit.disabled=false;};
+           form.append(title,body,save,cancel);details.append(form);
+           const editing=()=>active()&&details.contains(form);
+           form.onsubmit=async e=>{
+             e.preventDefault();if(save.disabled||!editing())return;
+             save.disabled=true;cancel.disabled=true;
+             try {
+               await workspacePartyumCopySave(requested,editing,{id:row.id,version:row.version,subject:title.value,body:body.value});
+               if(!editing())return;
+               form.remove();edit.disabled=false;status.textContent='저장했습니다. 발송 전 새로 검토해 주세요.';mountCopy(host);
+             }catch(e){if(editing()){cancel.disabled=false;status.textContent=e?.message||'저장하지 못했습니다.';}}
+           };
+         }catch(e){if(active()){edit.disabled=false;status.textContent=e?.message||'카피를 확인하지 못했습니다.';}}
+       };
      }
    }catch{if(!disposed&&ticket===epoch){clear();auth.textContent='워크스페이스 권한 또는 목록을 확인하지 못했습니다. 화면을 다시 열어 주세요.';}}
  }
