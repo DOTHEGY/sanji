@@ -50,7 +50,7 @@ export function validateWeddingMailSubmit(value,requested,plan){
 }
 export function createWeddingMailUi({owner,day,storage,request,readCopy,sessionActive,refreshStatus,now=Date.now,id=()=>crypto.randomUUID()}){
  const key='sanji:partyum:submit:v1:'+owner+':'+day;
- const model={excluded:new Set(),pending:null,view:null,plan:null,prepareVersion:0,locked:false,message:'',options:null,eligibleKey:null,eligibleCount:0,scheduleDay:'',scheduleTime:'10:00'};
+ const model={excluded:new Set(),pending:null,view:null,plan:null,prepareVersion:0,locked:false,message:'',options:null,eligibleKey:null,eligibleCount:0,scheduleDay:kstDay.format(new Date(tomorrowTenKst(now()))),scheduleTime:'10:00'};
  if(storage){try{model.locked=storage.getItem(key)!==null;}catch{storage=null;}}
  if(model.locked)model.message='이 날짜의 기존 요청을 먼저 확인해야 합니다. 발송·예약 상태를 확인하고 관리자에게 문의해 주세요.';
  function sync(){
