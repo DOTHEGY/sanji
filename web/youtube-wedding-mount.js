@@ -132,17 +132,13 @@ function createWeddingView(root,{client,expectedOwner=null,mountCopy,readStatus,
        const th=element('th',name);th.setAttribute('scope','col');header.append(th);
      }
      head.append(header);table.append(head,body);wrap.append(table);
-     for(const {row,contact,status,subscriberCount,research} of rows){
+     for(const {row,contact,status,subscriberCount} of rows){
        const tr=element('tr',''),candidate=element('td',''),address=element('td',contact?.email||'미확인'),state=element('td','');
-       const details=element('details','');details.className='creator-detail';
-       details.append(element('summary','상세 근거'),element('p',row.note),link('영상 근거',row.evidenceUrl));
-       if(contact)details.append(link('주소 확인 출처',contact.sourceUrl),element('small','주소 확인일 '+researchDay(contact.verifiedAt)));
        if(contact&&exclusions){
          const box=element('input','');box.type='checkbox';box.className='wedding-mail-exclude';box.setAttribute('aria-label',row.name+' 발송에서 제외');
          exclusions.push([box,row.channelID]);candidate.append(box);
        }
-       candidate.append(link(row.name,row.channelUrl),details);
-       if(research)details.append(element('p',research.text),link('YouTube 채널에서 직접 확인',research.channelHref));
+       candidate.append(link(row.name,row.channelUrl));
        const badge=element('span',status.label);badge.className='creator-mail-state creator-mail-'+status.state;state.append(badge);
        if(status.detail)state.append(element('small',status.detail));
        tr.append(candidate,element('td',subscriberCount===null?'미확인':new Intl.NumberFormat('ko-KR').format(subscriberCount)+'명'),address,state);body.append(tr);
